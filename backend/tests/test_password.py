@@ -1,4 +1,9 @@
-from app.security import hash_password, verify_password, create_access_token, decode_access_token
+from app.security import (
+    hash_password,
+    verify_password,
+    create_access_token,
+    decode_access_token,
+)
 import pytest
 from fastapi import HTTPException
 
@@ -9,19 +14,20 @@ def test_hash_password():
     assert verify_password(password, hashed_password)
     assert hashed_password != password
 
+
 def test_invalid_hash_password():
     password = "hello@123"
     hashed_password = hash_password(password)
     password2 = "Hello@123"
-    assert not verify_password(password2, hashed_password) 
+    assert not verify_password(password2, hashed_password)
+
 
 def test_token_creation():
-    data = {
-        "sub": str(1)
-    }
+    data = {"sub": str(1)}
     access_token = create_access_token(data)
     decode_data = decode_access_token(access_token)
     assert decode_data.get("sub") == data.get("sub")
+
 
 def test_invalid_token():
     with pytest.raises(HTTPException) as exc_info:

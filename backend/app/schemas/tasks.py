@@ -1,12 +1,14 @@
 from pydantic import BaseModel, field_validator
 from datetime import datetime
 
+
 class CreateTask(BaseModel):
     title: str
     description: str
     location: str
     payment: str
-    @field_validator("title","location","description","payment")
+
+    @field_validator("title", "location", "description", "payment")
     @classmethod
     def validate_fields_for_none(cls, value):
         if value is None:
@@ -28,12 +30,14 @@ class ShowTask(BaseModel):
     created_at: datetime
     updated_at: datetime
 
+
 class UpdateTask(BaseModel):
     title: str | None = None
     description: str | None = None
     location: str | None = None
     payment: str | None = None
-    @field_validator("title","description","location","payment", mode = "before")
+
+    @field_validator("title", "description", "location", "payment", mode="before")
     @classmethod
     def validate_field(cls, value):
         if value is None:

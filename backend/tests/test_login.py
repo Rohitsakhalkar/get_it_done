@@ -5,7 +5,6 @@ from app.security import hash_password
 
 @pytest.fixture
 def test_user(db_session):
-    
 
     user = User(
         name="Test User",
@@ -15,19 +14,21 @@ def test_user(db_session):
         work_location="Belagavi",
         home_location="Jamboti",
         bio="Test account",
-        gender = "male"
+        gender="male",
     )
 
     db_session.add(user)
     db_session.commit()
     db_session.refresh(user)
 
-
     return user
 
+
 def test_login_valid_user(client, test_user):
-    
-    response = client.post("/login", json = {"identifier": "test_user","password": "test_1"})
+
+    response = client.post(
+        "/login", json={"identifier": "test_user", "password": "test_1"}
+    )
     access_token = response.json()
 
     assert isinstance(access_token, str)
@@ -36,22 +37,27 @@ def test_login_valid_user(client, test_user):
 
 
 def test_login_invalid_password(client, test_user):
-    response = client.post("/login", json = {"identifier": "test_user","password": "test_2"})
+    response = client.post(
+        "/login", json={"identifier": "test_user", "password": "test_2"}
+    )
     detail = response.json()
 
     assert response.status_code == 401
-    assert detail.get("detail") == "Unauthorized login"  
+    assert detail.get("detail") == "Unauthorized login"
+
 
 def test_login_invalid_user(client, test_user):
-    response = client.post("/login", json = {"identifier": "user_1", "password":"hello@user_1"})
+    response = client.post(
+        "/login", json={"identifier": "user_1", "password": "hello@user_1"}
+    )
     detail = response.json()
 
     assert response.status_code == 401
-    assert detail.get("detail") == "Unauthorized login"  
+    assert detail.get("detail") == "Unauthorized login"
+
 
 def test_login_empty_json(client, test_user):
 
-    response = client.post("/login", json = {})
-    
-    assert response.status_code == 422
+    response = client.post("/login", json={})
 
+    assert response.status_code == 422

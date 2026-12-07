@@ -1,6 +1,7 @@
 from pydantic import BaseModel, EmailStr, field_validator
 from datetime import datetime
 
+
 class UserCreate(BaseModel):
     name: str
     username: str
@@ -8,16 +9,18 @@ class UserCreate(BaseModel):
     email: EmailStr
     work_location: str | None = None
     home_location: str | None = None
-    bio: str | None = None 
+    bio: str | None = None
     gender: str | None = None
-    
+
+
 class UpdateUser(BaseModel):
     name: str | None = None
     work_location: str | None = None
     home_location: str | None = None
-    bio: str  | None = None
+    bio: str | None = None
     gender: str | None = None
-    @field_validator("name","work_location","home_location")
+
+    @field_validator("name", "work_location", "home_location")
     @classmethod
     def validate_feild(cls, value):
         if value is None:
@@ -25,7 +28,8 @@ class UpdateUser(BaseModel):
         if not value.strip():
             raise ValueError("Field cannot be blank")
         return value
-    @field_validator("bio","gender")
+
+    @field_validator("bio", "gender")
     @classmethod
     def validate_bio_gender(cls, value):
         if value is None:
@@ -33,34 +37,38 @@ class UpdateUser(BaseModel):
         if value != "" and not value.strip():
             raise ValueError("Field cannot be whitespace")
         return value
-    
+
+
 class ShowUser(BaseModel):
     id: int
     name: str
     username: str
     email: EmailStr
     gender: str | None = None
-    bio: str  | None = None
+    bio: str | None = None
     work_location: str | None = None
-    home_location: str  | None = None
+    home_location: str | None = None
     created_at: datetime
     updated_at: datetime
+
 
 class PublicProfile(BaseModel):
     id: int
     name: str
     username: str
     bio: str | None = None
-    
+
 
 class UserLogin(BaseModel):
     identifier: str
     password: str
 
+
 class ShowSearchedUsers(BaseModel):
     id: int
     name: str
     username: str
+
 
 class UserResponse(BaseModel):
     id: int

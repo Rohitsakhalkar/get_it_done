@@ -10,10 +10,12 @@ class ShowFollowed(BaseModel):
     followed_by_username: str
     created_at: datetime
 
+
 class ShowFollower(BaseModel):
     follower_id: int
     follower_username: str
     follower_name: str
+
 
 class ShowFollowing(BaseModel):
     following_id: int

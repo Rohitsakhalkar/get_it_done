@@ -50,4 +50,3 @@ def db_session(client):
         yield session
     finally:
         session.close()
-
