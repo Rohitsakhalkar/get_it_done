@@ -1,4 +1,14 @@
 from app.database.models import User
+from fastapi import HTTPException
+from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from app.users.repository import (save_user,
+                                  get_user,
+                                  get_user_by_identifier,
+                                  get_user_by_id,
+                                  update_user,
+                                  get_users,
+                                  get_user_by_username)
 from app.schemas.users import (ShowUser, 
                                UserCreate, 
                                UserLogin, 
@@ -6,33 +16,24 @@ from app.schemas.users import (ShowUser,
                                ShowSearchedUsers,
                                PublicProfile,
                                UserResponse)
-from fastapi import HTTPException
-from sqlalchemy import or_ 
-from sqlalchemy.exc import (IntegrityError, 
-                            SQLAlchemyError)
 from app.security import (hash_password, 
                           create_access_token, 
                           verify_password)
-from sqlalchemy.orm import Session
 
-def create_user(db: Session, user: UserCreate):
+
+def create_user(db: Session, user: UserCreate)-> UserResponse:
     try:
-        exisiting_user = (db.query(User)
-                      .filter(or_(User.username == user.username,
-                                   User.email == user.email))
-                      .first())
+        exisiting_user = get_user(user, db)
     except SQLAlchemyError:
-        db.rollback()
         raise HTTPException(status_code = 500, detail = "Internal server error")
     
     if exisiting_user:
         raise HTTPException(status_code = 409 , detail = "username or email already exist")
     
-    hashed_password = hash_password(user.password)
     db_user = User(
         name = user.name,
         username = user.username,
-        password_hash = hashed_password,
+        password_hash = hash_password(user.password),
         email = user.email,
         work_location = user.work_location,
         home_location = user.home_location,
@@ -40,14 +41,10 @@ def create_user(db: Session, user: UserCreate):
         gender = user.gender
     )
     try:
-        db.add(db_user)
-        db.commit()
-        db.refresh(db_user)
+        db_user = save_user(db_user, db)
     except IntegrityError:
-        db.rollback()
         raise HTTPException(status_code = 409, detail = "username or email already exist")
     except SQLAlchemyError:
-        db.rollback()
         raise HTTPException(status_code = 500 , detail = "user registration failed")
     
     response = UserResponse(
@@ -57,14 +54,10 @@ def create_user(db: Session, user: UserCreate):
     )
     return response
 
-def user_login(db: Session, user: UserLogin):
+def user_login(db: Session, user: UserLogin)-> str:
     try:
-        db_user = (db.query(User)
-               .filter(or_(User.username == user.identifier, 
-                           User.email == user.identifier))
-               .first())
+        db_user = get_user_by_identifier(user, db)
     except SQLAlchemyError:
-        db.rollback()
         raise HTTPException(status_code = 500, detail = "Internal server error")
     
     if db_user is None:
@@ -78,13 +71,10 @@ def user_login(db: Session, user: UserLogin):
     else:
         raise HTTPException(status_code = 401, detail = "Unauthorized login")
     
-def show_user(id: int, db: Session):
+def show_user(id: int, db: Session)-> ShowUser:
     try:
-        user = (db.query(User)
-            .filter(User.id == id)
-            .first())
+        user = get_user_by_id(id, db)
     except SQLAlchemyError:
-        db.rollback()
         raise HTTPException(status_code = 500, detail = "internal server error")
     if user is None:
         raise HTTPException(status_code = 404, detail = "User not found")
@@ -102,35 +92,25 @@ def show_user(id: int, db: Session):
     ) 
     return response
 
-def update_user_data(user: UpdateUser, db: Session, current_user: User):
+def update_user_data(user: UpdateUser, db: Session, current_user: User)-> ShowUser:
 
-    update_user = user.model_dump(exclude_unset = True)
+    update_data = user.model_dump(exclude_unset = True)
 
-    if not update_user:
+    if not update_data:
         raise HTTPException(status_code = 400, detail = "empty json")
-    for fields, values in update_user.items():
+    for fields, values in update_data.items():
         setattr(current_user, fields, values)
     try:
-        db.commit()
-        db.refresh(current_user)
+        db_user = update_user(current_user, db)
     except SQLAlchemyError:
-        db.rollback()
         raise HTTPException(status_code = 500, detail = "User updation failed")
     
-    response = show_user(current_user.id, db)
-    return response
+    return show_user(db_user.id, db)
 
-def search_users(identifier: str, db: Session, limits: int, offset: int):
+def search_users(identifier: str, db: Session, limit: int, offset: int)-> list[ShowSearchedUsers]:
     try:
-        users = (db.query(User)
-            .filter(or_(User.name.ilike(f"%{identifier}%"), 
-                        User.username.ilike(f"%{identifier}%")))
-            .order_by(User.created_at.desc(), User.id.desc())
-            .limit(limits)
-            .offset(offset)
-            .all())
+        users = get_users(identifier, limit, offset, db)
     except SQLAlchemyError:
-        db.rollback()
         raise HTTPException(status_code = 500, detail = "Internal server error")
     
     user_list = []
@@ -143,11 +123,10 @@ def search_users(identifier: str, db: Session, limits: int, offset: int):
          user_list.append(response)
     return user_list
 
-def search_user(username: str, db: Session):
+def search_user(username: str, db: Session)-> PublicProfile:
     try:
-        user = db.query(User).filter(User.username == username).first()
+        user = get_user_by_username(username, db)
     except SQLAlchemyError:
-        db.rollback()
         raise HTTPException(status_code = 500, detail = "Internal server error")
     
     if user is None:

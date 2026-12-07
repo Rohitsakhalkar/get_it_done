@@ -3,8 +3,10 @@ from app.database.models import Task, User
 from fastapi import HTTPException
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from sqlalchemy.orm import Session
+from app.tasks.repository import save_task, get_tasks, get_task, get_task_by_id, update_task_in_db
 
-def create_task(task: CreateTask, db: Session, current_user: User):
+
+def create_task(task: CreateTask, db: Session, current_user: User)-> ShowTask:
     db_task = Task(
         user_id = current_user.id,
         title = task.title,
@@ -12,17 +14,12 @@ def create_task(task: CreateTask, db: Session, current_user: User):
         location = task.location,
         payment = task.payment 
     )
-    db.add(db_task)
     try:
-        db.commit()
+        db_task = save_task(db_task, db)
     except IntegrityError:
-        db.rollback()
-        raise HTTPException(status_code = 422, detail = "Integrity error couldn't create task")
+        raise HTTPException(status_code=422, detail="Integrity error task couldn't create")
     except SQLAlchemyError:
-        db.rollback()
-        raise HTTPException(status_code = 500, detail = "Couldn't create task")
-    
-    db.refresh(db_task)
+        raise HTTPException(status_code=500, detail="couldn't create task")
     response = ShowTask(
         id = db_task.id,
         title = db_task.title,
@@ -37,22 +34,15 @@ def create_task(task: CreateTask, db: Session, current_user: User):
     )
     return response
 
-def show_tasks(location: str | None, current_user: User, db: Session, limit: int, offset: int):
+def show_tasks(location: str | None, current_user: User, db: Session, limit: int, offset: int)-> list[ShowTask]:
     if location is None:
         location = current_user.work_location
         if location is None:
             raise HTTPException(status_code = 400, detail = "location not provided")
     try:
-        result = (db.query(Task, User)
-        .join(User, User.id == Task.user_id)
-        .filter((Task.location.ilike(f"%{location}%")),
-                (Task.status == "open"))
-        .order_by(Task.id.desc())
-        .limit(limit)
-        .offset(offset).all()) 
+        result = get_tasks(location, limit, offset, db)
     except SQLAlchemyError:
-        db.rollback()
-        raise HTTPException(status_code = 500, detail="Internal Server Error")
+        raise HTTPException(status_code = 500, detail="couldn't get tasks")
     
     response = []
     for task, user in result:
@@ -71,14 +61,13 @@ def show_tasks(location: str | None, current_user: User, db: Session, limit: int
         response.append(single_task)
     return response
 
-def update_task(task_id: int, details: UpdateTask, db: Session, current_user: User):
+def update_task(task_id: int, details: UpdateTask, db: Session, current_user: User)-> ShowTask:
     updates = details.model_dump(exclude_unset = True)
     if not updates:
         raise HTTPException(status_code = 400, detail = "empty json")
     try:
-        task = db.query(Task).filter(Task.id == task_id).first()
+        task = get_task_by_id(task_id, db)
     except SQLAlchemyError:
-        db.rollback()
         raise HTTPException(status_code = 500, detail = "Internal server error")
     
     if task is None: 
@@ -94,12 +83,10 @@ def update_task(task_id: int, details: UpdateTask, db: Session, current_user: Us
         raise HTTPException(status_code = 409, 
                             detail = "task already assigned to someone cannot change the details")
     try: 
-        db.commit()
+        task = update_task_in_db(task, db)
     except IntegrityError:
-        db.rollback()
         raise HTTPException(status_code = 422, detail = "Integrity Error task couldn't update")
     except SQLAlchemyError:
-        db.rollback()
         raise HTTPException(status_code = 500, detail = "couldn't update task")
     response = ShowTask(
             id = task.id,
@@ -115,14 +102,10 @@ def update_task(task_id: int, details: UpdateTask, db: Session, current_user: Us
         ) 
     return response
 
-def show_task(task_id: int, db: Session):
+def show_task(task_id: int, db: Session)-> ShowTask:
     try:
-        result = (db.query(Task, User)
-                  .join(User, User.id == Task.user_id)
-                  .filter(Task.id == task_id)
-                  .first())
+        result = get_task(task_id, db)
     except SQLAlchemyError:
-        db.rollback()
         raise HTTPException(status_code = 500, detail = "Internal Server Error")
     if result is None:
         raise HTTPException(status_code = 404, detail = "task not found")

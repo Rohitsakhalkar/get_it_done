@@ -3,22 +3,26 @@ from app.schemas.capabilities import CreateCapabilities, ShowCapabilities, ShowU
 from fastapi import HTTPException
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from sqlalchemy.orm import Session
+from sqlalchemy import update
+from app.capabilities.repository import (save_capability,
+                                         get_user_capabilities,
+                                         get_user,
+                                         get_capability_with_id,
+                                         remove_capability,
+                                         capability_update)
 
-def create_capability(Create_Capabilty: CreateCapabilities, db: Session, current_user: User):
+def create_capability(capability_data: CreateCapabilities, db: Session, current_user: User)-> ShowCapabilities:
 
     db_capabilities = Capabilities(
         user_id = current_user.id,
-        capability = Create_Capabilty.capability
+        capability = capability_data.capability
     )
-    db.add(db_capabilities)
     try:
-        db.commit()
+       db_capabilities = save_capability(db_capabilities, db)
     except IntegrityError:
-        db.rollback()
         raise HTTPException(status_code = 422, detail = "capability already exists")
     except SQLAlchemyError:
-        db.rollback()
-        raise HTTPException(status_code = 500, detail = "couldn't create user")
+        raise HTTPException(status_code = 500, detail = "couldn't create capability")
     
     show_capabilities = ShowCapabilities(
         id = db_capabilities.id,
@@ -27,23 +31,17 @@ def create_capability(Create_Capabilty: CreateCapabilities, db: Session, current
     )
     return show_capabilities
 
-def show_user_capabilities(user_id: int, db: Session):
+def show_user_capabilities(user_id: int, db: Session)-> list[ShowUserCapability]:
     try:
-        user = (db.query(User)
-                .filter(User.id == user_id)
-                .first())
+        user = get_user(user_id, db)
     except SQLAlchemyError:
-        db.rollback()
         raise HTTPException(status_code = 500, detail = "Internal server error")
     
     if user is None:
         raise HTTPException(status_code = 404, detail = "User doesn't Exist")
     try:
-        capabilities = (db.query(Capabilities)
-                        .filter(Capabilities.user_id == user_id)
-                        .all())
+        capabilities = get_user_capabilities(user_id, db)
     except SQLAlchemyError:
-        db.rollback()
         raise HTTPException(status_code = 500, detail = "Internal server error")
     
     capabilities_list = []
@@ -56,41 +54,10 @@ def show_user_capabilities(user_id: int, db: Session):
 
     return capabilities_list
 
-def delete_capability(capability_id: int, db: Session, current_user: User):
+def delete_capability(capability_id: int, db: Session, current_user: User)-> None:
     try:
-        capability = (db.query(Capabilities)
-                      .filter(Capabilities.id == capability_id)
-                      .first())
+        capability = get_capability_with_id(capability_id, db)
     except SQLAlchemyError:
-        db.rollback()
-        raise HTTPException(status_code = 500, detail = "Internal server error")
-    
-    if capability is None:
-        raise HTTPException(status_code = 404, detail = "capabilty does not exist")
-    
-    if current_user.id != capability.user_id:
-        raise HTTPException(status_code = 403, detail = "Unauthorized user")
-    
-    db.delete(capability)
-    try:
-        db.commit()
-    except SQLAlchemyError:
-        db.rollback()
-        raise HTTPException(status_code = 500 , detail = "couldn't delete user")
-       
-def update_capability(capability_id: int, capability_data: UpdateUserCapability, db: Session, current_user: User):
-    
-    capability_data = capability_data.model_dump(exclude_unset = True)
-    
-    if not capability_data:
-        raise HTTPException(status_code = 400, detail = "empty json")
-    
-    try:
-        capability = (db.query(Capabilities)
-                      .filter(Capabilities.id == capability_id)
-                      .first())
-    except SQLAlchemyError:
-        db.rollback()
         raise HTTPException(status_code = 500, detail = "Internal server error")
     
     if capability is None:
@@ -99,19 +66,46 @@ def update_capability(capability_id: int, capability_data: UpdateUserCapability,
     if current_user.id != capability.user_id:
         raise HTTPException(status_code = 403, detail = "Unauthorized user")
     
-    capability.capability = capability_data.get("capability")
+    try:
+        remove_capability(capability, db)
+    except SQLAlchemyError:
+        raise HTTPException(status_code = 500 , detail = "couldn't delete capability")
+       
+def update_capability(capability_id: int, capability_data: UpdateUserCapability, db: Session, current_user: User)-> ShowUserCapability:
+    
+    capability_data = capability_data.model_dump(exclude_unset = True)
+    
+    if not capability_data:
+        raise HTTPException(status_code = 400, detail = "empty json")
+    if not capability_data.get("capability"):
+        raise HTTPException(status_code=400, detail="capability cannot be null")
+    try:
+        capability = get_capability_with_id(capability_id, db)
+    except SQLAlchemyError:
+        raise HTTPException(status_code = 500, detail = "Internal server error")
+    
+    if capability is None:
+        raise HTTPException(status_code = 404, detail = "capability does not exist")
+    
+    if current_user.id != capability.user_id:
+        raise HTTPException(status_code = 403, detail = "Unauthorized user")
+    
+    db_query = (update(Capabilities)
+                .where(Capabilities.id == capability_id,
+                       Capabilities.user_id  == current_user.id)
+                .values(capability = capability_data.get("capability")))
 
     try:
-        db.commit()
-        db.refresh(capability)
+       capability = capability_update(capability, db_query, db)
+    except RuntimeError:
+        raise HTTPException(status_code=404, detail = "capability update affect no rows")
     except IntegrityError:
-        db.rollback()
-        raise HTTPException(status_code = 409, detail = "capabilty already Exist")
+        raise HTTPException(status_code = 409, detail = "capability already Exist")
     except SQLAlchemyError:
-        db.rollback()
-        raise HTTPException(status_code = 500 , detail = "couldn't update user")
-    show_capabilty = ShowUserCapability(
+        raise HTTPException(status_code = 500 , detail = "couldn't update capability")
+    
+    show_capability = ShowUserCapability(
         id = capability.id,
         capability = capability.capability
     )
-    return show_capabilty
+    return show_capability
