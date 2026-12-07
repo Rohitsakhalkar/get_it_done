@@ -17,10 +17,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run Ruff
-        uses: astral-sh/ruff-action@v3
+      - name: set up Python
+        uses: actions/setup-Python@v5
         with:
-          args: "check backend --config pyproject.toml"
+          Python-version: "3.13"
+      
+      - name: Install Ruff
+        run: pip install ruff=0.17.6
+
+      - name: Run Ruff
+        run: ruff check backend --config pyproject.toml
 
       - name: Check formatting
         run: ruff format --check backend --config pyproject.toml
