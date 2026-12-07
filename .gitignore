@@ -9,3 +9,4 @@ __pycache__/
 venv/
 database/*.db
 .vscode/
+.ruff_cache/
