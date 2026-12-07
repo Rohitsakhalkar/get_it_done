@@ -4,6 +4,15 @@ name = "get-it-done"
 version = "0.1.0"
 description = "A social freelancing platform connecting people through gigs, services, and community interactions."
 requires-python = ">=3.10"
+dependencies = [
+    "fastapi",
+    "sqlalchemy",
+    "pydantic",
+    "uvicorn",
+]
+authors = [
+    { name = "Rohit Rajan Sakhalkar", email = "rohitsakhalkar3@gmail.com" },
+]
 
 [project.optional-dependencies]
 dev = [

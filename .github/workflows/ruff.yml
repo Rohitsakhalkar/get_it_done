@@ -18,9 +18,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: set up Python
-        uses: actions/setup-Python@v5
+        uses: actions/setup-python@v5
         with:
-          Python-version: "3.13"
+          python-version: "3.13"
       
       - name: Install Ruff
         run: pip install ruff==0.17.6
