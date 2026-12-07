@@ -24,3 +24,4 @@ indent-style = "space"
 testpaths = ["backend/tests"]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
+pythonpath = ["backend"]
