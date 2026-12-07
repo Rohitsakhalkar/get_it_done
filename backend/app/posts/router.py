@@ -1,17 +1,18 @@
 from fastapi import APIRouter, Depends, Query
-from app.dependencies import get_current_user
-from app.database.connection import get_db
 from sqlalchemy.orm import Session
+
+from app.database.connection import get_db
 from app.database.models import User
-from app.schemas.posts import CreatePosts, ShowPosts, UpdatePost
+from app.dependencies import get_current_user
 from app.posts.service import (
     create_post,
-    show_posts,
-    show_post,
-    show_user_post,
     post_delete,
     post_update,
+    show_post,
+    show_posts,
+    show_user_post,
 )
+from app.schemas.posts import CreatePosts, ShowPosts, UpdatePost
 
 router = APIRouter()
 

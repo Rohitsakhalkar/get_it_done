@@ -1,13 +1,14 @@
-from app.schemas.tasks import CreateTask, ShowTask, UpdateTask
-from app.database.models import Task, User
 from fastapi import HTTPException
-from sqlalchemy.exc import SQLAlchemyError, IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
+
+from app.database.models import Task, User
+from app.schemas.tasks import CreateTask, ShowTask, UpdateTask
 from app.tasks.repository import (
-    save_task,
-    get_tasks,
     get_task,
     get_task_by_id,
+    get_tasks,
+    save_task,
     update_task_in_db,
 )
 

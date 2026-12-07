@@ -1,18 +1,19 @@
-from app.database.models import Follows, User
-from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from fastapi import HTTPException
-from app.schemas.follows import ShowFollowed, ShowFollower, ShowFollowing
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
+
+from app.database.models import Follows, User
 from app.follows.repository import (
     follow,
-    get_user_by_username,
-    get_a_follower,
-    unfollow,
     follower_count,
     following_count,
+    get_a_follower,
+    get_user_by_username,
     get_user_followers,
     get_user_following,
+    unfollow,
 )
+from app.schemas.follows import ShowFollowed, ShowFollower, ShowFollowing
 
 
 def follow_user(

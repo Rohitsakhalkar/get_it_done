@@ -1,7 +1,8 @@
-from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from app.database.models import User, Post
+from sqlalchemy.orm import Session
 from sqlalchemy.sql.dml import Update
+
+from app.database.models import Post, User
 
 
 def save_post(post: Post, db: Session) -> Post:

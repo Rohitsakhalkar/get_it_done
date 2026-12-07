@@ -1,10 +1,10 @@
 from fastapi import FastAPI
-from app.tasks import router as TaskRouter
-from app.users import router as UserRouter
-from app.posts import router as PostRouter
+
 from app.capabilities import router as CapabilityRouter
 from app.follows import router as FollowRouter
-
+from app.posts import router as PostRouter
+from app.tasks import router as TaskRouter
+from app.users import router as UserRouter
 
 app = FastAPI()
 

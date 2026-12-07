@@ -1,7 +1,8 @@
-from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from app.database.models import Capabilities, User
+from sqlalchemy.orm import Session
 from sqlalchemy.sql import Update
+
+from app.database.models import Capabilities, User
 
 
 def save_capability(capabitlity: Capabilities, db: Session) -> Capabilities:

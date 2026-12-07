@@ -1,26 +1,27 @@
-from app.database.models import User
 from fastapi import HTTPException
-from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from app.users.repository import (
-    save_user,
-    get_user,
-    get_user_by_identifier,
-    get_user_by_id,
-    update_user,
-    get_users,
-    get_user_by_username,
-)
+from sqlalchemy.orm import Session
+
+from app.database.models import User
 from app.schemas.users import (
+    PublicProfile,
+    ShowSearchedUsers,
     ShowUser,
+    UpdateUser,
     UserCreate,
     UserLogin,
-    UpdateUser,
-    ShowSearchedUsers,
-    PublicProfile,
     UserResponse,
 )
-from app.security import hash_password, create_access_token, verify_password
+from app.security import create_access_token, hash_password, verify_password
+from app.users.repository import (
+    get_user,
+    get_user_by_id,
+    get_user_by_identifier,
+    get_user_by_username,
+    get_users,
+    save_user,
+    update_user,
+)
 
 
 def create_user(db: Session, user: UserCreate) -> UserResponse:

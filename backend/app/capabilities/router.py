@@ -1,21 +1,21 @@
 from fastapi import APIRouter, Depends
-from app.database.models import User
-from app.database.connection import get_db
-from app.dependencies import get_current_user
 from sqlalchemy.orm import Session
-from app.schemas.capabilities import (
-    CreateCapabilities,
-    UpdateUserCapability,
-    ShowUserCapability,
-    ShowCapabilities,
-)
+
 from app.capabilities.service import (
     create_capability,
-    show_user_capabilities,
     delete_capability,
+    show_user_capabilities,
     update_capability,
 )
-
+from app.database.connection import get_db
+from app.database.models import User
+from app.dependencies import get_current_user
+from app.schemas.capabilities import (
+    CreateCapabilities,
+    ShowCapabilities,
+    ShowUserCapability,
+    UpdateUserCapability,
+)
 
 router = APIRouter()
 

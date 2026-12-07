@@ -1,7 +1,8 @@
-from app.database.models import User
-from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy import or_
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
+
+from app.database.models import User
 from app.schemas.users import UserCreate, UserLogin
 
 

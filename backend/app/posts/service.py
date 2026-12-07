@@ -1,19 +1,20 @@
-from app.database.models import Post, User
-from app.schemas.posts import CreatePosts, ShowPosts, UpdatePost
 from fastapi import HTTPException
+from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
-from sqlalchemy import update
+
+from app.database.models import Post, User
 from app.posts.repository import (
-    get_user,
-    get_user_post,
-    get_post_with_user,
-    update_post,
     delete_post,
     get_post_by_id,
+    get_post_with_user,
     get_posts,
+    get_user,
+    get_user_post,
     save_post,
+    update_post,
 )
+from app.schemas.posts import CreatePosts, ShowPosts, UpdatePost
 
 
 def create_post(db: Session, post: CreatePosts, current_user: User) -> ShowPosts:

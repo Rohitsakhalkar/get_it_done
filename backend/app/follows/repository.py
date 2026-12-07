@@ -1,6 +1,7 @@
-from sqlalchemy.orm import Session
-from app.database.models import User, Follows
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from app.database.models import Follows, User
 
 
 def follow(follow_relationship: Follows, db: Session) -> Follows:

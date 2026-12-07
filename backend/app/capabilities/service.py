@@ -1,21 +1,22 @@
-from app.database.models import User, Capabilities
+from fastapi import HTTPException
+from sqlalchemy import update
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from app.capabilities.repository import (
+    capability_update,
+    get_capability_with_id,
+    get_user,
+    get_user_capabilities,
+    remove_capability,
+    save_capability,
+)
+from app.database.models import Capabilities, User
 from app.schemas.capabilities import (
     CreateCapabilities,
     ShowCapabilities,
     ShowUserCapability,
     UpdateUserCapability,
-)
-from fastapi import HTTPException
-from sqlalchemy.exc import SQLAlchemyError, IntegrityError
-from sqlalchemy.orm import Session
-from sqlalchemy import update
-from app.capabilities.repository import (
-    save_capability,
-    get_user_capabilities,
-    get_user,
-    get_capability_with_id,
-    remove_capability,
-    capability_update,
 )
 
 

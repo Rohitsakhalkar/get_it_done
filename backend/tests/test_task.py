@@ -1,4 +1,5 @@
 import pytest
+
 from app.database.models import User
 from app.security import hash_password
 
@@ -552,6 +553,7 @@ def test_get_task_with_limit_minus_1_offset_0(client, test_user):
     assert task1_response.status_code == 200
     assert task2_response.status_code == 200
     assert get_task_response.status_code == 422
+
 
 def test_get_task_with_limit_10_offset_minus_1(client, test_user):
     access_token = login_test_user(client, test_user)

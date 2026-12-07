@@ -1,11 +1,12 @@
 import os
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
 import jwt
+from dotenv import load_dotenv
+from fastapi import HTTPException
 from jwt.exceptions import PyJWTError
 from pwdlib import PasswordHash
-from datetime import datetime, timedelta, timezone
-from fastapi import HTTPException
-from dotenv import load_dotenv
-from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(PROJECT_ROOT / ".env")
@@ -27,7 +28,7 @@ def verify_password(password: str, hashed_password: str):
 
 def create_access_token(data: dict):
     copy_data = data.copy()
-    copy_data["exp"] = datetime.now(timezone.utc) + timedelta(
+    copy_data["exp"] = datetime.now(UTC) + timedelta(
         minutes=ACCESS_TOKEN_EXPIRE_MINUTES
     )
     token = jwt.encode(copy_data, SECRET_KEY, algorithm=ALGORITHM)

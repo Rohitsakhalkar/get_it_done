@@ -1,25 +1,25 @@
 from fastapi import APIRouter, Depends, Query
+from sqlalchemy.orm import Session
+
+from app.database.connection import get_db
 from app.database.models import User
 from app.dependencies import get_current_user
-from app.database.connection import get_db
-from sqlalchemy.orm import Session
 from app.schemas.users import (
-    UserCreate,
-    UserLogin,
-    UpdateUser,
     PublicProfile,
     ShowSearchedUsers,
-    UserResponse,
     ShowUser,
+    UpdateUser,
+    UserCreate,
+    UserLogin,
+    UserResponse,
 )
 from app.users.service import (
-    user_login,
+    create_user,
     search_user,
     search_users,
-    create_user,
     update_user_data,
+    user_login,
 )
-
 
 router = APIRouter()
 

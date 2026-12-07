@@ -1,4 +1,5 @@
 import pytest
+
 from app.database.models import User
 from app.security import hash_password
 

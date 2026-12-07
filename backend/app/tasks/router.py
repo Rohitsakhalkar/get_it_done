@@ -2,17 +2,15 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.database.connection import get_db
-from app.dependencies import get_current_user
 from app.database.models import User
+from app.dependencies import get_current_user
+from app.schemas.tasks import CreateTask, ShowTask, UpdateTask
 from app.tasks.service import (
     create_task,
     show_task,
-    update_task,
     show_tasks,
+    update_task,
 )
-
-from app.schemas.tasks import CreateTask, UpdateTask, ShowTask
-
 
 router = APIRouter()
 

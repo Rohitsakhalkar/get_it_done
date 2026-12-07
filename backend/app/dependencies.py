@@ -1,9 +1,10 @@
-from app.security import decode_access_token
-from app.database.models import User
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from fastapi import HTTPException, Depends
-from app.database.connection import get_db
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
+
+from app.database.connection import get_db
+from app.database.models import User
+from app.security import decode_access_token
 
 bearer = HTTPBearer()
 

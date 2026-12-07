@@ -1,18 +1,18 @@
 from fastapi import APIRouter, Depends, Query
-from app.dependencies import get_current_user
-from app.database.connection import get_db
 from sqlalchemy.orm import Session
+
+from app.database.connection import get_db
 from app.database.models import User
-from app.schemas.follows import ShowFollowed, ShowFollower, ShowFollowing
+from app.dependencies import get_current_user
 from app.follows.service import (
     follow_user,
-    unfollow_user,
     get_follower_count,
-    get_following_count,
     get_followers,
+    get_following_count,
     get_followings,
+    unfollow_user,
 )
-
+from app.schemas.follows import ShowFollowed, ShowFollower, ShowFollowing
 
 router = APIRouter()
 

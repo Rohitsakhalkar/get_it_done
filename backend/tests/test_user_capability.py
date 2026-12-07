@@ -1,6 +1,7 @@
 import pytest
-from app.security import hash_password
+
 from app.database.models import User
+from app.security import hash_password
 
 
 @pytest.fixture

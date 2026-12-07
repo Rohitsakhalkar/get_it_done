@@ -1,5 +1,6 @@
-from sqlalchemy import create_engine, event
 from pathlib import Path
+
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
 path = Path(__file__).parent.parent.parent.parent
