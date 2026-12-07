@@ -23,7 +23,7 @@ jobs:
           Python-version: "3.13"
       
       - name: Install Ruff
-        run: pip install ruff=0.17.6
+        run: pip install ruff==0.17.6
 
       - name: Run Ruff
         run: ruff check backend --config pyproject.toml
