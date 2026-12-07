@@ -10,10 +10,13 @@ from pwdlib import PasswordHash
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(PROJECT_ROOT / ".env")
-SECRET_KEY = os.environ["JWT_TOKEN"]
+SECRET_KEY = os.getenv("JWT_TOKEN")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 password_hash = PasswordHash.recommended()
+
+if not SECRET_KEY:
+    raise RuntimeError("JWT_TOKEN environment variable is not configured")
 
 
 def hash_password(password: str):
