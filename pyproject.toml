@@ -5,6 +5,13 @@ version = "0.1.0"
 description = "A social freelancing platform connecting people through gigs, services, and community interactions."
 requires-python = ">=3.10"
 
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "httpx",
+    "ruff",
+]
+
 [tool.ruff]
 line-length = 88
 target-version = "py310"
