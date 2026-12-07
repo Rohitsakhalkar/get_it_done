@@ -318,7 +318,7 @@ def test_delete_user_capability_with_invalid_id(client, test_user):
     )
     payload = response.json()
     response1 = client.delete(
-        f"/users/capabilities/999", headers={"Authorization": f"Bearer {access_token}"}
+        "/users/capabilities/999", headers={"Authorization": f"Bearer {access_token}"}
     )
     response2 = client.get(f"/users/{test_user.id}/capabilities")
     capabilities = response2.json()

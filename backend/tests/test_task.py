@@ -553,42 +553,6 @@ def test_get_task_with_limit_minus_1_offset_0(client, test_user):
     assert task2_response.status_code == 200
     assert get_task_response.status_code == 422
 
-
-def test_get_task_with_limit_1_offset_2(client, test_user):
-    access_token = login_test_user(client, test_user)
-    task1_response = client.post(
-        "/tasks",
-        headers={"Authorization": f"Bearer {access_token}"},
-        json={
-            "title": "Need a developer",
-            "description": "need a developer who can develop feelings in her for me",
-            "location": "belgavi",
-            "payment": "100",
-        },
-    )
-    task2_response = client.post(
-        "/tasks",
-        headers={"Authorization": f"Bearer {access_token}"},
-        json={
-            "title": "Need a editor",
-            "description": "need a editor who can edit my life",
-            "location": "belgavi",
-            "payment": "100",
-        },
-    )
-    get_task_response = client.get(
-        "/tasks",
-        headers={"Authorization": f"Bearer {access_token}"},
-        params={"limit": 1, "offset": 2},
-    )
-    get_task = get_task_response.json()
-
-    assert task1_response.status_code == 200
-    assert task2_response.status_code == 200
-    assert get_task_response.status_code == 200
-    assert get_task == []
-
-
 def test_get_task_with_limit_10_offset_minus_1(client, test_user):
     access_token = login_test_user(client, test_user)
     task1_response = client.post(

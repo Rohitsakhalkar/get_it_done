@@ -94,7 +94,7 @@ def test_follow_with_unauthorized_user(client, test_user):
 def test_follow_user_that_does_not_exist(client, test_user):
     access_token = _login_test_user(client, test_user)
     response = client.post(
-        f"/users/test_user4/follow", headers={"Authorization": f"Bearer {access_token}"}
+        "/users/test_user4/follow", headers={"Authorization": f"Bearer {access_token}"}
     )
 
     assert response.status_code == 404

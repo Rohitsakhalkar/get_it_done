@@ -223,18 +223,12 @@ def test_get_posts_pagination(client, test_user):
         json={"caption": "post4"},
     )
     post4 = post4.json()
-    post5 = client.post(
-        "/posts",
-        headers={"Authorization": f"Bearer {access_token}"},
-        json={"caption": "post5"},
-    )
-    posts5 = post5.json()
     response = client.get("/posts", params={"limit": 2, "offset": 1})
     payload = response.json()
     assert response.status_code == 200
     assert len(payload) == 2
-    assert payload[1].get("caption") == post3.get("caption")
-    assert payload[0].get("caption") == post4.get("caption")
+    assert payload[1].get("caption") == post2.get("caption")
+    assert payload[0].get("caption") == post3.get("caption")
 
 
 def test_invalid_paginaton(client, test_user):
@@ -263,12 +257,6 @@ def test_invalid_paginaton(client, test_user):
         json={"caption": "post4"},
     )
     post4 = post4.json()
-    post5 = client.post(
-        "/posts",
-        headers={"Authorization": f"Bearer {access_token}"},
-        json={"caption": "post5"},
-    )
-    posts5 = post5.json()
     response = client.get("/posts", params={"limit": 0, "offset": 0})
     assert response.status_code == 422
 
@@ -280,16 +268,15 @@ def test_update_post_with_invaild_id(client, test_user):
         headers={"Authorization": f"Bearer {access_token}"},
         json={"caption": "Hey i am a test user"},
     )
-    payload = response.json()
     response1 = client.patch(
-        f"/posts/999",
+        "/posts/999",
         headers={"Authorization": f"Bearer {access_token}"},
         json={"caption": "post edited"},
     )
-    payload1 = response1.json()
     posts = client.get("/posts", params={"limit": 2, "offset": 0})
     posts_payload = posts.json()
 
+    assert response.status_code == 200
     assert response1.status_code == 404
     assert posts_payload[0].get("caption") == "Hey i am a test user"
 

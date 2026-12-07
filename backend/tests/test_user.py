@@ -421,5 +421,5 @@ def test_get_user(client, test_user, test_user2, test_user3):
 
 
 def test_get_user_with_invalid_username(client, test_user, test_user2, test_user3):
-    response = client.get(f"/users/damn")
+    response = client.get("/users/damn")
     assert response.status_code == 404
