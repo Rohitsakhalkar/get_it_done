@@ -7,7 +7,7 @@ requires-python = ">=3.10"
 dependencies = [
     "fastapi",
     "sqlalchemy",
-    "pydantic",
+    "pydantic[email]",
     "uvicorn",
     "PyJWT",
     "python-dotenv",
